@@ -30,7 +30,7 @@ export class Bretrics {
 
     private vitalsStarted = false;
 
-    private vitalsPath?: string;
+    private documentRoute?: { path?: string };
 
     private readonly requested = new Set<Collector>();
 
@@ -152,27 +152,36 @@ export class Bretrics {
     }
 
     protected sendWebVitals (metric: Metric): void {
-        if (!this.isEnabled()) {
-            return;
+        this.sendDocumentMetrics({ [metric.name.toLowerCase()]: metric.value });
+    }
+
+    protected sendToMicroservice (metrics: Metrics, documentMetric = false): void {
+        if (!documentMetric) {
+            this.updatePath();
         }
-        // Web Vitals can arrive after SPA navigation but describe the initial document.
-        const { value } = metric;
-        const path = this.config.defaultLabels?.path === false ? void 0 : this.vitalsPath;
-        this.sendToMicroservice({ [metric.name.toLowerCase()]: typeof path === "string" ? { value, labels: { path } } : value });
+        send(this.apiPath, this.prepareData(metrics, documentMetric));
     }
 
-    protected sendToMicroservice (metrics: Metrics): void {
-        this.updatePath();
-        send(this.apiPath, this.prepareData(metrics));
-    }
-
-    protected prepareData (metrics: Metrics): Metrics {
-        return prepareData(metrics, this.labels);
+    protected prepareData (metrics: Metrics, documentMetric = false): Metrics {
+        const labels = { ...this.labels };
+        if (documentMetric) {
+            delete labels.path;
+            if (this.config.defaultLabels?.path !== false && typeof this.documentRoute?.path === "string") {
+                labels.path = this.documentRoute.path;
+            }
+        }
+        return prepareData(metrics, labels, this.config);
     }
 
     // eslint-disable-next-line @typescript-eslint/class-methods-use-this -- Override point for custom device detection.
     protected getDeviceType (): string {
         return detectDevice(navigator.userAgent);
+    }
+
+    private sendDocumentMetrics (metrics: Metrics): void {
+        if (this.isEnabled()) {
+            this.sendToMicroservice(metrics, true);
+        }
     }
 
     private updatePath (): void {
@@ -201,9 +210,7 @@ export class Bretrics {
         this.startVitals();
         for (const collector of this.requested) {
             if (!this.active.has(collector)) {
-                this.active.set(collector, collector((metrics) => {
-                    this.sendMetrics(metrics);
-                }));
+                this.startCollector(collector);
             }
         }
     }
@@ -221,6 +228,27 @@ export class Bretrics {
         return this;
     }
 
+    private startCollector (collector: Collector): void {
+        if (collector === collectDom || collector === collectNavigation || collector === collectResources) {
+            this.captureDocumentRoute();
+            this.active.set(collector, collector((metrics) => this.sendDocumentMetrics(metrics)));
+        } else {
+            this.active.set(collector, collector((metrics) => {
+                this.sendMetrics(metrics);
+            }));
+        }
+    }
+
+    private captureDocumentRoute (): void {
+        // A missing path is also a snapshot: never attribute this document to a later SPA route.
+        if (!this.documentRoute) {
+            if (!this.defaultLabelsRequested) {
+                this.updatePath();
+            }
+            this.documentRoute = typeof this.labels.path === "string" ? { path: this.labels.path } : {};
+        }
+    }
+
     private stopObservers (): void {
         // One-shot collectors stay registered; web-vitals has no unsubscribe API.
         for (const [collector, stop] of this.active) {
@@ -234,7 +262,7 @@ export class Bretrics {
     private startVitals (): void {
         if (this.vitalsRequested && !this.vitalsStarted) {
             this.vitalsStarted = true;
-            this.vitalsPath = typeof this.labels.path === "string" ? this.labels.path : void 0;
+            this.captureDocumentRoute();
             observeWebVitals((metric) => this.sendWebVitals(metric));
         }
     }

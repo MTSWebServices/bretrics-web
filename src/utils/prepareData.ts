@@ -1,4 +1,6 @@
 import type { IMetric, MetricLabels, Metrics } from "../interfaces/IMetric.js";
+import type { IBretricsConfig } from "../interfaces/IBretricsConfig.js";
+import { normalizePath } from "./normalizePath.js";
 
 const metricName = /^[a-zA-Z_:][a-zA-Z0-9_:]*$/u;
 const labelName = /^[a-zA-Z_][a-zA-Z0-9_]*$/u;
@@ -11,7 +13,24 @@ const validLabels = (labels: MetricLabels): MetricLabels => Object.fromEntries(O
     return typeof value === "string" ? value.length <= maxLabelLength : Number.isFinite(value);
 }));
 
-export const prepareData = (metrics: Record<string, IMetric | number | null>, labels: MetricLabels): Metrics => {
+const metricLabels = (defaults: MetricLabels, local: MetricLabels, config: IBretricsConfig): MetricLabels => {
+    const labels = { ...defaults, ...validLabels(local) };
+    if (typeof local.path === "string") {
+        delete labels.path;
+        try {
+            Object.assign(labels, validLabels({ path: normalizePath(local.path, config.normalizePath) }));
+        } catch (error) {
+            config.onError?.(error);
+        }
+    }
+    return labels;
+};
+
+export const prepareData = (
+    metrics: Record<string, IMetric | number | null>,
+    labels: MetricLabels,
+    config: IBretricsConfig = {}
+): Metrics => {
     const defaults = validLabels(labels);
     const hasDefaults = Object.keys(defaults).length > 0;
     const result: Metrics = {};
@@ -21,7 +40,7 @@ export const prepareData = (metrics: Record<string, IMetric | number | null>, la
             if (typeof metric === "number") {
                 result[name] = hasDefaults ? { value, labels: defaults } : value;
             } else {
-                result[name] = { value, labels: { ...defaults, ...validLabels(metric.labels ?? {}) } };
+                result[name] = { value, labels: metricLabels(defaults, metric.labels ?? {}, config) };
             }
         }
     }

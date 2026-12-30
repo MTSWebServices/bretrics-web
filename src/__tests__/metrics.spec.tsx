@@ -1,7 +1,10 @@
 import { Bretrics, type IBretricsConfig, type Metrics, normalizePath } from "../index.js";
+import { restoreStubs, stub } from "./stub.js";
 import { assert } from "chai";
 import { detectDevice } from "../utils/labels.js";
 import { prepareData } from "../utils/prepareData.js";
+
+afterEach(restoreStubs);
 
 describe("Metric payload", () => {
     it("keeps numeric values without labels", () => {
@@ -40,6 +43,54 @@ describe("Metric payload", () => {
         const labels = { "bad-key": 1, __reserved: 1, bad: Number.NaN, long: "x".repeat(257), ok: 0 };
         assert.deepEqual(prepareData({ api: { value: 1, labels } }, labels), { api: { value: 1, labels: { ok: 0 } } });
     });
+
+    for (const length of [0, 255, 256, 257]) {
+        it(`checks label length ${String(length)} after path normalization`, () => {
+            const path = "x".repeat(length);
+            const metrics = prepareData({ click: { value: 1, labels: { path: `${path}?secret`, code: path } } }, {});
+            assert.deepEqual(metrics.click, { value: 1, labels: length <= 256 ? { path, code: path } : {} });
+        });
+    }
+});
+
+describe("Browser labels", () => {
+    const clients = [
+        ["Windows Chrome/1 Edg/1", "edge", "windows"],
+        ["Linux Chrome/1 OPR/1", "opera", "linux"],
+        ["Android Linux Chrome/1", "chrome", "android"],
+        ["iPhone FxiOS/1 Safari/1", "firefox", "ios"],
+        ["Macintosh Safari/1", "safari", "macos"],
+        ["iPad CriOS/1 Safari/1", "chrome", "ios"],
+        ["Linux Firefox/1", "firefox", "linux"],
+        ["Unknown", "other", "other"]
+    ];
+    for (const [ua, browser, os] of clients) {
+        it(`classifies ${ua} without emitting the user agent`, () => {
+            stub(navigator, "userAgent", ua);
+            const defaultLabels = { browser: true, os: true, path: false, deviceType: false };
+            assert.deepEqual(new Bretrics().setup({ defaultLabels })
+                .useDefaultLabels().labels, { browser, os });
+        });
+    }
+
+    const widths = [[767, "small"], [768, "medium"], [1199, "medium"], [1200, "large"]] as const;
+    for (const [width, category] of widths) {
+        it(`classifies viewport width ${String(width)}`, () => {
+            stub(window, "innerWidth", width);
+            const client = new Bretrics().setup({ defaultLabels: { viewport: true } })
+                .useDefaultLabels();
+            assert.equal(client.labels.viewport, category);
+        });
+    }
+
+    for (const effectiveType of ["slow-2g", "2g", "3g", "4g", "unexpected"]) {
+        it(`limits connection categories for ${effectiveType}`, () => {
+            stub(navigator, "connection", { effectiveType });
+            const client = new Bretrics().setup({ defaultLabels: { connectionType: true } })
+                .useDefaultLabels();
+            assert.propertyVal(client.labels, "connection_type", effectiveType === "unexpected" ? "unknown" : effectiveType);
+        });
+    }
 });
 
 describe("Paths and labels", () => {
