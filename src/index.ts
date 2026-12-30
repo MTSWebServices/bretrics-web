@@ -1,5 +1,5 @@
-import {Metric, onLCP, onCLS, onFCP, onINP, onTTFB} from "web-vitals";
-import type {IMetric} from "./interfaces/IMetric";
+import { type Metric, onCLS, onFCP, onINP, onLCP, onTTFB } from "web-vitals";
+import type { IMetric } from "./interfaces/IMetric.js";
 
 export class Bretrics {
 
@@ -33,9 +33,9 @@ export class Bretrics {
         this.useDefaultLabels();
         this.sendWebVitalsMetrics();
 
-        Promise.resolve().then(() => {
+        void Promise.resolve().then(() => {
             this.sendMetrics({
-                // eslint-disable-next-line camelcase
+                // eslint-disable-next-line camelcase, @typescript-eslint/naming-convention
                 elements_count: document.getElementsByTagName("*").length
             });
         });
@@ -43,9 +43,10 @@ export class Bretrics {
         return this;
     }
 
+    // eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- Public API, not a React hook.
     public useDefaultLabels (): this {
         const defaultLabels = {
-            // eslint-disable-next-line camelcase
+            // eslint-disable-next-line camelcase, @typescript-eslint/naming-convention
             device_type: this.getDeviceType(),
             path: decodeURIComponent(location.pathname) // Decode for human readable non latin chars
         };
@@ -81,7 +82,7 @@ export class Bretrics {
         if (typeof navigator.sendBeacon === "function") {
             navigator.sendBeacon(path, body);
         } else {
-            fetch(path, {
+            void fetch(path, {
                 body,
                 method: "POST",
                 keepalive: true
@@ -91,11 +92,11 @@ export class Bretrics {
 
     protected prepareData (metrics: Record<string, IMetric | number>): Record<string, IMetric | number> {
         const sendMetrics = {};
-        const metricsNames = Reflect.ownKeys(metrics);
+        const metricsNames = Object.getOwnPropertyNames(metrics);
         const labelsCount = Reflect.ownKeys(this.labels).length;
 
         for (const metricsName of metricsNames) {
-            const metricValue = Reflect.get(metrics, metricsName) as IMetric | number;
+            const metricValue = metrics[metricsName];
 
             if (typeof metricValue === "number" && labelsCount === 0) {
                 Reflect.set(sendMetrics, metricsName, metricValue);
@@ -119,7 +120,7 @@ export class Bretrics {
     }
 
 
-    // eslint-disable-next-line class-methods-use-this
+    // eslint-disable-next-line @typescript-eslint/class-methods-use-this
     protected getDeviceType (): string {
         const ua = navigator.userAgent;
         // eslint-disable-next-line prefer-named-capture-group

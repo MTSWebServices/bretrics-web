@@ -35,23 +35,29 @@
     ]
   },
   "dependencies": {
-    "web-vitals": "^5.1.0"
+    "web-vitals": "^6.2.3"
   },
   "devDependencies": {
-    "@commitlint/cli": "^20.1.0",
-    "@commitlint/config-conventional": "^20.0.0",
-    "@favware/cliff-jumper": "^6.0.0",
-    "@labeg/code-style": "^6.10.3",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@favware/cliff-jumper": "^6.1.0",
+    "@labeg/code-style": "^7.4.2",
     "@types/chai": "^5.2.3",
     "@types/mocha": "^10.0.10",
-    "chai": "^6.2.1",
-    "global-jsdom": "^27.0.0",
+    "chai": "^6.3.0",
+    "global-jsdom": "^31.0.0",
     "husky": "^9.1.7",
-    "jsdom": "^27.2.0",
-    "lint-staged": "^16.2.7",
-    "mocha": "^11.7.5",
-    "rimraf": "^6.1.2",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "jsdom": "^31.3.0",
+    "lint-staged": "^17.7.1",
+    "mocha": "^12.0.3",
+    "rimraf": "^6.1.7",
+    "tsx": "^4.23.18",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "mocha": {
+      "glob": "^15.0.20",
+      "minimatch": "^11.0.31"
+    }
   }
 }
