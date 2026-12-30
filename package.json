@@ -2,7 +2,18 @@
   "name": "@mts-pjsc/bretrics",
   "version": "1.0.14",
   "description": "Web Monitoring",
-  "main": "dist/index.js",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
   "type": "module",
   "files": [
     "dist"
@@ -16,11 +27,16 @@
   "scripts": {
     "build": "npm run clean && tsc && npm run clean:dist-tests && npm run test:module",
     "clean": "rimraf ./dist",
-    "cs:eslint": "eslint --fix -c eslint.config.js --ext .tsx,.ts,.jsx,.js ./src/",
+    "cs:eslint": "npm run lint:fix",
+    "lint": "eslint ./src --max-warnings 0",
+    "lint:fix": "eslint ./src --fix",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "clean:dist-tests": "rimraf ./dist/__fixtures__ && rimraf ./dist/__tests__",
     "test": "mocha --parallel src/__tests__/*.spec.tsx",
+    "test:browser": "playwright test tests/browser.spec.mjs",
     "test:watch": "mocha --parallel --watch --watch-files src/**/*.ts,src/**/*.tsx src/__tests__/*.spec.tsx",
-    "test:module": "node ./dist/index.js",
+    "test:module": "node --test tests/ssr.test.mjs",
     "release": "cliff-jumper --name '@mts-pjsc/bretrics' --package-path '.' --no-skip-changelog --no-skip-tag",
     "prepublishOnly": "npm run test && npm run build",
     "prepare": "husky"
@@ -30,8 +46,8 @@
     "prometheus"
   ],
   "lint-staged": {
-    "./src/**/*.(ts|tsx|js|jsx)": [
-      "eslint --fix -c eslint.config.js --ext .tsx,.ts,.jsx,.js"
+    "./src/**/*.{ts,tsx,js,jsx}": [
+      "eslint --fix"
     ]
   },
   "dependencies": {
@@ -42,6 +58,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@favware/cliff-jumper": "^6.1.0",
     "@labeg/code-style": "^7.4.2",
+    "@playwright/test": "^1.66.1",
     "@types/chai": "^5.2.3",
     "@types/mocha": "^10.0.10",
     "chai": "^6.3.0",

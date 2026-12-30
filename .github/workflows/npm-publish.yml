@@ -41,11 +41,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests
-        run: npm test
+      - name: Lint, typecheck, test and build
+        run: npm run check
 
-      - name: Build package
-        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Test browser monitoring
+        run: npm run test:browser
+
+      - name: Check for security vulnerabilities
+        run: npm audit --omit=dev
+
+      - name: Verify package contents
+        run: npm pack --dry-run
 
       - name: Create release
         run: npm run release
