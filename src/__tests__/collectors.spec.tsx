@@ -1,7 +1,8 @@
 import { Bretrics, type Metrics } from "../index.js";
+import { afterEach, beforeEach, describe, it } from "node:test";
+import { captureBeacons, restoreStubs, stub } from "./stub.js";
 import { collectDom, collectNavigation, collectResources } from "../collectors/timing.js";
-import { restoreStubs, stub } from "./stub.js";
-import { assert } from "chai";
+import assert from "node:assert/strict";
 
 afterEach(restoreStubs);
 
@@ -47,8 +48,8 @@ describe("Navigation timing", () => {
         const metrics = await new Promise<Metrics>((resolve) => {
             collectNavigation(resolve);
         });
-        assert.propertyVal(metrics, "tcp_duration", 60);
-        assert.propertyVal(metrics, "tls_duration", 0);
+        assert.equal(metrics.tcp_duration, 60);
+        assert.equal(metrics.tls_duration, 0);
     });
 
     it("skips missing navigation entries", async () => {
@@ -67,8 +68,9 @@ describe("Resource and DOM timing", () => {
             const metrics = await new Promise<Metrics>((resolve) => {
                 collectResources(resolve);
             });
-            assert.propertyVal(metrics, "resources_count", sizes.length);
-            assert.propertyVal(metrics, "resources_transfer_size", sizes.reduce<number>((sum, size) => sum + (size ?? 0), 0));
+            assert.equal(metrics.resources_count, sizes.length);
+            const total = sizes.reduce<number>((sum, size) => sum + (size ?? 0), 0);
+            assert.equal(metrics.resources_transfer_size, total);
         });
     }
 
@@ -78,32 +80,26 @@ describe("Resource and DOM timing", () => {
         collectDom((metrics) => {
             messages.push(metrics);
         });
-        assert.lengthOf(messages, 0);
+        assert.equal(messages.length, 0);
         document.dispatchEvent(new window.Event("DOMContentLoaded"));
         document.dispatchEvent(new window.Event("DOMContentLoaded"));
-        assert.lengthOf(messages, 1);
+        assert.equal(messages.length, 1);
     });
-
-    const capture = (): unknown[] => {
-        const messages: unknown[] = [];
-        stub(navigator, "sendBeacon", (url: string, body: string) => messages.push(JSON.parse(body)));
-        return messages;
-    };
 
     it("defers timing until after load and keeps the original path", async () => {
         mockEntries([timing], [{ transferSize: 24 }]);
         stub(document, "readyState", "loading");
-        const messages = capture();
+        const messages = captureBeacons();
         new Bretrics().setPage("/orders/123")
             .useNavigationTiming()
             .useResourceTiming()
             .setPage("/next");
         await afterLoad();
-        assert.lengthOf(messages, 0);
+        assert.equal(messages.length, 0);
         window.dispatchEvent(new window.Event("load"));
         await afterLoad();
-        assert.nestedPropertyVal(messages[0], "page_load_time.labels.path", "/orders/:id");
-        assert.nestedPropertyVal(messages[1], "resources_count.labels.path", "/orders/:id");
+        assert.partialDeepStrictEqual(messages[0].body.page_load_time, { labels: { path: "/orders/:id" } });
+        assert.partialDeepStrictEqual(messages[1].body.resources_count, { labels: { path: "/orders/:id" } });
     });
 });
 
@@ -147,14 +143,13 @@ describe("Long tasks", () => {
     });
 
     it("sums task durations", () => {
-        const messages: unknown[] = [];
-        stub(navigator, "sendBeacon", (url: string, body: string) => messages.push(JSON.parse(body)));
+        const messages = captureBeacons();
         const client = new Bretrics().useLongTasks();
         for (const observer of Observer.observers) {
             observer.callback({ getEntries: () => [{ duration: 60 }, { duration: 75 }] });
         }
         client.disable();
         // eslint-disable-next-line camelcase, @typescript-eslint/naming-convention
-        assert.deepEqual(messages, [{ long_tasks_count: 2, long_tasks_duration: 135 }]);
+        assert.deepEqual(messages.map(({ body }) => body), [{ long_tasks_count: 2, long_tasks_duration: 135 }]);
     });
 });

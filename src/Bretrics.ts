@@ -1,4 +1,10 @@
-import { type Collector, collectDom, collectNavigation, collectResources, observeLongTasks } from "./collectors/timing.js";
+import {
+    type Collector,
+    collectDom,
+    collectNavigation,
+    collectResources,
+    observeLongTasks
+} from "./collectors/timing.js";
 import { type ITimer, startTimer } from "./utils/timer.js";
 import type { MetricLabels, Metrics } from "./interfaces/IMetric.js";
 import { browserLabels, detectDevice } from "./utils/labels.js";
@@ -10,7 +16,8 @@ import { observeWebVitals } from "./collectors/webVitals.js";
 import { prepareData } from "./utils/prepareData.js";
 import { send } from "./transport/send.js";
 
-const isBrowser = (): boolean => typeof window !== "undefined" && typeof document !== "undefined" && typeof navigator !== "undefined";
+const isBrowser = (): boolean => typeof window !== "undefined" && typeof document !== "undefined" &&
+    typeof navigator !== "undefined";
 
 export class Bretrics {
 
@@ -44,7 +51,11 @@ export class Bretrics {
             throw new RangeError("sampleRate must be between 0 and 1");
         }
         this.apiPath = config.apiPath ?? this.apiPath;
-        this.config = { ...this.config, ...config, defaultLabels: { ...this.config.defaultLabels, ...config.defaultLabels } };
+        this.config = {
+            ...this.config,
+            ...config,
+            defaultLabels: { ...this.config.defaultLabels, ...config.defaultLabels }
+        };
         if (config.labels) {
             this.setLabels(config.labels);
         }
@@ -185,7 +196,8 @@ export class Bretrics {
     }
 
     private updatePath (): void {
-        if (typeof this.page !== "string" && (!this.defaultLabelsRequested || this.config.defaultLabels?.path === false)) {
+        if (typeof this.page !== "string" &&
+            (!this.defaultLabelsRequested || this.config.defaultLabels?.path === false)) {
             delete this.labels.path;
             return;
         }

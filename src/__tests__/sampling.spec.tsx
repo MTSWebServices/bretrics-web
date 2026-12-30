@@ -1,6 +1,7 @@
+import { afterEach, describe, it } from "node:test";
 import { restoreStubs, stub } from "./stub.js";
 import { Bretrics } from "../index.js";
-import { assert } from "chai";
+import assert from "node:assert/strict";
 
 afterEach(restoreStubs);
 
@@ -28,8 +29,8 @@ describe("Sampling", () => {
                 .enable()
                 .sendMetrics({ second: 2 });
             assert.equal(monitor.isEnabled(), included);
-            assert.lengthOf(sends, included ? 2 : 0);
-            assert.lengthOf(draws, sampleRate === 0.5 ? 1 : 0);
+            assert.equal(sends.length, included ? 2 : 0);
+            assert.equal(draws.length, sampleRate === 0.5 ? 1 : 0);
         });
     }
 

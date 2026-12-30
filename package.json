@@ -33,11 +33,11 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run test:types",
     "clean:dist-tests": "rimraf ./dist/__fixtures__ && rimraf ./dist/__tests__",
-    "test": "mocha --parallel src/__tests__/*.spec.tsx",
-    "test:coverage": "c8 npm test -- --reporter dot",
+    "test": "node --import tsx --import global-jsdom/register --test \"src/__tests__/*.spec.tsx\"",
+    "test:coverage": "c8 npm test",
     "test:types": "tsc --ignoreConfig --noEmit --strict --module NodeNext --target ES2020 tests/public-api.ts",
     "test:browser": "playwright test tests/browser.spec.mjs --browser=all",
-    "test:watch": "mocha --parallel --watch --watch-files src/**/*.ts,src/**/*.tsx src/__tests__/*.spec.tsx",
+    "test:watch": "node --import tsx --import global-jsdom/register --test --watch \"src/__tests__/*.spec.tsx\"",
     "test:module": "node --test tests/ssr.test.mjs",
     "release": "cliff-jumper --name '@mts-pjsc/bretrics' --package-path '.' --no-skip-changelog --no-skip-tag",
     "prepublishOnly": "npm run test && npm run build",
@@ -81,25 +81,18 @@
     "@favware/cliff-jumper": "^6.1.0",
     "@labeg/code-style": "^7.4.2",
     "@playwright/test": "^1.66.1",
-    "@types/chai": "^5.2.3",
-    "@types/mocha": "^10.0.10",
+    "@types/node": "^26.0.0",
     "c8": "^12.0.0",
-    "chai": "^6.3.0",
     "global-jsdom": "^31.0.0",
     "husky": "^9.1.7",
     "jsdom": "^31.3.0",
     "lint-staged": "^17.7.1",
-    "mocha": "^12.0.3",
     "rimraf": "^6.1.7",
     "tsx": "^4.23.18",
     "typescript": "^6.0.3"
   },
   "overrides": {
     "test-exclude": {
-      "glob": "^15.0.20",
-      "minimatch": "^11.0.31"
-    },
-    "mocha": {
       "glob": "^15.0.20",
       "minimatch": "^11.0.31"
     }

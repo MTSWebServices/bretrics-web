@@ -1,6 +1,7 @@
 import { Bretrics, type IBretricsConfig, type Metrics, normalizePath } from "../index.js";
+import { afterEach, describe, it } from "node:test";
 import { restoreStubs, stub } from "./stub.js";
-import { assert } from "chai";
+import assert from "node:assert/strict";
 import { detectDevice } from "../utils/labels.js";
 import { prepareData } from "../utils/prepareData.js";
 
@@ -88,7 +89,7 @@ describe("Browser labels", () => {
             stub(navigator, "connection", { effectiveType });
             const client = new Bretrics().setup({ defaultLabels: { connectionType: true } })
                 .useDefaultLabels();
-            assert.propertyVal(client.labels, "connection_type", effectiveType === "unexpected" ? "unknown" : effectiveType);
+            assert.equal(client.labels.connection_type, effectiveType === "unexpected" ? "unknown" : effectiveType);
         });
     }
 });
@@ -109,7 +110,10 @@ describe("Paths and labels", () => {
     }
 
     it("normalizes custom router paths and supports manual overrides", () => {
-        const config: IBretricsConfig = { getPagePath: () => "/shop/abc", normalizePath: (path) => path.replace("abc", ":sku") };
+        const config: IBretricsConfig = {
+            getPagePath: () => "/shop/abc",
+            normalizePath: (path) => path.replace("abc", ":sku")
+        };
         const client = new Bretrics().setup(config)
             .useDefaultLabels();
         assert.equal(client.labels.path, "/shop/:sku");
@@ -119,17 +123,33 @@ describe("Paths and labels", () => {
 
     it("does not enable additional labels by default", () => {
         const client = new Bretrics().useDefaultLabels();
-        assert.sameMembers(Object.keys(client.labels), ["path", "device_type"]);
+        assert.deepEqual(new Set(Object.keys(client.labels)), new Set(["path", "device_type"]));
     });
 
     it("can disable default labels and opt into coarse browser labels", () => {
-        const defaultLabels = { deviceType: false, path: false, browser: true, os: true, viewport: true, connectionType: true };
+        const defaultLabels = {
+            deviceType: false,
+            path: false,
+            browser: true,
+            os: true,
+            viewport: true,
+            connectionType: true
+        };
         const client = new Bretrics().setup({ defaultLabels })
             .useDefaultLabels();
-        assert.sameMembers(Object.keys(client.labels), ["browser", "os", "viewport", "connection_type"]);
+        const expected = new Set(["browser", "os", "viewport", "connection_type"]);
+        assert.deepEqual(new Set(Object.keys(client.labels)), expected);
     });
+});
 
-    const devices = [["iPhone", "mobile"], ["Android Mobile", "mobile"], ["Android", "tablet"], ["iPad", "tablet"], ["Linux", "desktop"]];
+describe("Device detection", () => {
+    const devices = [
+        ["iPhone", "mobile"],
+        ["Android Mobile", "mobile"],
+        ["Android", "tablet"],
+        ["iPad", "tablet"],
+        ["Linux", "desktop"]
+    ];
     for (const [ua, device] of devices) {
         it(`recognizes ${ua}`, () => {
             assert.equal(detectDevice(ua), device);

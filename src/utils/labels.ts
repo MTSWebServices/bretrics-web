@@ -40,7 +40,9 @@ export const browserLabels = (options: IDefaultLabels, device: () => string): Me
     return {
         // eslint-disable-next-line camelcase, @typescript-eslint/naming-convention
         ...options.deviceType !== false && { device_type: device() },
-        ...options.browser === true && { browser: browserFamilies.find(([pattern]) => pattern.test(userAgent))?.[1] ?? "other" },
+        ...options.browser === true && {
+            browser: browserFamilies.find(([pattern]) => pattern.test(userAgent))?.[1] ?? "other"
+        },
         ...options.os === true && { os: systems.find(([pattern]) => pattern.test(userAgent))?.[1] ?? "other" },
         // eslint-disable-next-line camelcase, @typescript-eslint/naming-convention
         ...options.connectionType === true && { connection_type: connectionType(navigator) },

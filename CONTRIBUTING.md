@@ -30,7 +30,7 @@ Enhancement suggestions are welcome! Please provide:
 
 1. **Fork the repository** and create your branch from `main`
 2. **Make your changes** following our coding standards
-3. **Test your changes** by running `npm test`
+3. **Test your changes** by running `npm run check` and `npm run test:browser`
 4. **Commit your changes** using [Conventional Commits](https://www.conventionalcommits.org/):
    - `feat:` for new features
    - `fix:` for bug fixes
@@ -68,7 +68,7 @@ This project uses ESLint and follows TypeScript best practices. Key principles:
 
 - **Line length**: Maximum 120 characters
 - **Indentation**: 4 spaces
-- **Quotes**: Use double quotes `"` or template literals `` ` ``
+- **Quotes**: Use double quotes `"` for strings and JSX attributes. Use template literals for interpolation.
 - **Semicolons**: Always use semicolons
 - **Braces**: Always use braces for control structures
 
@@ -101,23 +101,28 @@ chore: upgrade dependencies
 
 ## Testing
 
-Before submitting your PR:
+Unit tests in `src/__tests__` use the Node.js test runner (`node:test`) and `node:assert/strict`.
+Run `npm test` for a single pass or `npm run test:watch` to rerun affected tests on changes.
+Only unit tests preload the jsdom environment. The SSR test runs against the built package without a DOM.
+
+Before submitting your PR, run the checks in this order:
 
 ```bash
-# Run linter
-npm run cs:eslint
+# Lint, type-check, run unit tests with c8, build, and check SSR and public types
+npm run check
 
-# Run tests
-npm test
+# Install the Playwright browsers if needed
+npx playwright install --only-shell chromium firefox webkit
 
-# Build the library
-npm run build
+# Test the built package in Chromium, Firefox and WebKit
+npm run test:browser
 
 # Check for security vulnerabilities
 npm audit
 ```
 
-All tests must pass before your PR can be merged.
+`npm run test:coverage` enforces at least 95% coverage for lines, statements and functions, and 90% for branches.
+After building, use `npm run test:module` and `npm run test:types` to repeat the SSR and public API checks separately.
 
 ## Review Process
 
