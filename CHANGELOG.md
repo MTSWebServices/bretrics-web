@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.3] - 2026-12-30
+
+### 🧪 Testing
+
+- Migrate from Mocha and Chai to the Node.js test runner
+
+### ⚙️ Miscellaneous Tasks
+
+- Group Dependabot updates and require passing checks before merging
+
 ## [1.1.2] - 2026-12-30
 
 ### ⚙️ Miscellaneous Tasks
