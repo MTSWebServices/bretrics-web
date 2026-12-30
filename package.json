@@ -89,7 +89,7 @@
     "lint-staged": "^17.7.1",
     "rimraf": "^6.1.7",
     "tsx": "^4.23.18",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "test-exclude": {
