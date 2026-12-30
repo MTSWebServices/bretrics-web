@@ -20,7 +20,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MobileTeleSystems/bretrics-web.git"
+    "url": "git+https://github.com/MTSWebServices/bretrics-web.git"
   },
   "author": "MobileTeleSystems",
   "license": "MIT",
