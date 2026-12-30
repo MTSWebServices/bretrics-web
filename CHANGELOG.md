@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.1] - 2026-12-30
+
+### 🐛 Bug Fixes
+
+- Align npm provenance with the transferred GitHub repository
+
 ## [1.1.0] - 2026-12-30
 
 ### 🚀 Features
