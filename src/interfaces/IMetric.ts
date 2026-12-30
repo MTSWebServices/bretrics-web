@@ -1,4 +1,8 @@
+export type MetricLabels = Record<string, number | string>;
+
 export interface IMetric {
     value: number;
-    labels: Record<string, number | string>;
+    labels?: MetricLabels;
 }
+
+export type Metrics = Record<string, IMetric | number>;

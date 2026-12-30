@@ -22,12 +22,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0  # Required for git history in release process
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 'lts/*'
           registry-url: 'https://registry.npmjs.org/'
@@ -41,11 +41,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests
-        run: npm test
+      - name: Check lint, types, coverage and build
+        run: npm run check
 
-      - name: Build package
-        run: npm run build
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps --only-shell chromium firefox webkit
+
+      - name: Test browser monitoring
+        run: npm run test:browser
+
+      - name: Check for security vulnerabilities
+        run: npm audit --omit=dev
+
+      - name: Verify package contents
+        run: npm pack --dry-run
 
       - name: Create release
         run: npm run release
