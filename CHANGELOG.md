@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.5] - 2026-12-30
+
+### 🐛 Bug Fixes
+
+- Trim API path separators in linear time and verify public types
+
 ## [1.1.4] - 2026-12-30
 
 ### 🐛 Bug Fixes
