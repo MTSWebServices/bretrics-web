@@ -2,6 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] - 2026-12-30
+
+### 🚀 Features
+
+- Add SPA and SSR support, sampling and browser performance metrics
+
+### 🐛 Bug Fixes
+
+- Normalize metric paths and preserve document routes across SPA navigation
+
+### ⚙️ Miscellaneous Tasks
+
+- *(deps)* Bump lewagon/wait-on-check-action from 1.4.1 to 1.5.0 (#8)
+- *(deps)* Bump lewagon/wait-on-check-action from 1.5.0 to 1.6.0 (#20)
+- *(deps)* Bump lewagon/wait-on-check-action from 1.6.0 to 1.6.1 (#23)
+- *(deps)* Bump lewagon/wait-on-check-action from 1.6.1 to 1.7.0 (#25)
+- *(deps)* Bump lewagon/wait-on-check-action from 1.7.0 to 1.8.0 (#35)
+- *(deps)* Bump actions/checkout from 6 to 7 (#39)
+- *(deps)* Bump lewagon/wait-on-check-action from 1.8.0 to 1.8.1 (#42)
+- *(deps)* Bump actions/setup-node from 6 to 7 (#44)
+- *(deps)* Bump lewagon/wait-on-check-action from 1.8.1 to 1.9.0 (#47)
+- *(deps)* Bump lewagon/wait-on-check-action from 1.9.0 to 1.9.1 (#54)
+
 ## [1.0.14] - 2026-01-14
 
 ### ⚙️ Miscellaneous Tasks
