@@ -4,7 +4,11 @@ export const send = (apiPath: string, metrics: Metrics): void => {
     if (!Object.keys(metrics).length) {
         return;
     }
-    const path = `${apiPath.replace(/\/+$/u, "")}/send-metrics/metrics`;
+    let end = apiPath.length;
+    while (end > 0 && apiPath[end - 1] === "/") {
+        end -= 1;
+    }
+    const path = `${apiPath.slice(0, end)}/send-metrics/metrics`;
     const body = JSON.stringify(metrics);
     if (typeof navigator.sendBeacon === "function") {
         navigator.sendBeacon(path, body);

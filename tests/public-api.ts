@@ -1,5 +1,7 @@
 import { Bretrics, bretrics, type IBretricsConfig, type IMetric, type ITimer, type MetricLabels, type Metrics } from "@mts-pjsc/bretrics";
 
+declare function expectType<T>(value: T): void;
+
 const labels: MetricLabels = { stage: "test", version: 1 };
 const config: IBretricsConfig = { labels, sampleRate: 0.5, getPagePath: () => "/orders/:id" };
 const metric: IMetric = { value: 42, labels };
@@ -17,4 +19,4 @@ client.sendMetrics({ invalid: { value: "1" } });
 // @ts-expect-error Only strings and numbers are valid labels.
 client.setLabels({ enabled });
 // @ts-expect-error Async results must not lose their type.
-const invalid: Promise<string> = result;
+expectType<Promise<string>>(result);
